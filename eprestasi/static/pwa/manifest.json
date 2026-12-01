@@ -1,0 +1,21 @@
+{
+"name":"E-Prestasi",
+"short_name":"E-Prestasi",
+"description":"Aplikasi E-Prestasi untuk manajemen prestasi siswa.",
+"start_url":"/",
+"display":"standalone",
+"background_color":"#ffffff",
+"theme_color":"#000000",
+"icons":[
+    {
+      "src":"/static/img/icons/icon-192x192.png",
+      "sizes":"192x192",
+      "type":"image/png"
+    },
+    {
+      "src":"/static/img/icons/icon-512x512.png",
+      "sizes":"512x512",
+      "type":"image/png"
+    }
+    ]
+}

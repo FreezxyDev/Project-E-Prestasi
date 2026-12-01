@@ -7,6 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>E-Prestasi — Show Your Pride</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="manifest" href="{% static 'pwa/manifest.json' %}">
+<meta name="theme-color" content="#2A5934">
+<link rel="apple-touch-icon"
+      href="{% static 'pwa/icon-192.png' %}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/design.css' %}">
@@ -296,5 +300,20 @@ searchInput.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
 searchInput.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(doSearch,350);});
 </script>
 {% include 'eprestasi/_partials/toast.html' %}
+<script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register(
+                "{% static 'pwa/service-worker.js' %}"
+            )
+            .then(registration => {
+                console.log("PWA berhasil didaftarkan:", registration);
+            })
+            .catch(error => {
+                console.error("PWA gagal:", error);
+            });
+        });
+    }
+</script>
 </body>
 </html>
