@@ -37,7 +37,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'cloudinary_storage',  # Harus diletakkan sebelum staticfiles
     'cloudinary',
-    'pwa',
     'eprestasi',
     'resend',  # Tambahkan aplikasi Resend
 ]
