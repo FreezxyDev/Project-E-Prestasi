@@ -1,10 +1,14 @@
 {% extends 'eprestasi/base.html' %}
+{% include 'eprestasi/_partials/skeleton_rows.html' %}
 {% block title %}Permintaan Reset Password{% endblock %}
 
 {% block content %}
 
-<div class="topbar">
-    <h4>Permintaan Reset Password</h4>
+<div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+        <h1>Permintaan Reset Password</h1>
+        <p>Kelola permintaan reset password dari siswa.</p>
+    </div>
 </div>
 
 {% if password_sementara %}
@@ -20,15 +24,29 @@
 </div>
 {% endif %}
 
-<ul class="nav nav-pills mb-3">
-    <li class="nav-item"><a class="nav-link {% if status == 'pending' %}active{% endif %}" href="?status=pending">Menunggu <span class="badge bg-secondary">{{ hitung.pending }}</span></a></li>
-    <li class="nav-item"><a class="nav-link {% if status == 'selesai' %}active{% endif %}" href="?status=selesai">Selesai <span class="badge bg-secondary">{{ hitung.selesai }}</span></a></li>
-    <li class="nav-item"><a class="nav-link {% if status == 'ditolak' %}active{% endif %}" href="?status=ditolak">Ditolak <span class="badge bg-secondary">{{ hitung.ditolak }}</span></a></li>
-</ul>
+<div class="page-tabs">
+    <ul class="nav nav-pills mb-0">
+        <li class="nav-item">
+            <a class="nav-link js-nav-loading {% if status == 'pending' %}active{% endif %}" href="?status=pending">
+                Menunggu <span class="tab-count">{{ hitung.pending }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link js-nav-loading {% if status == 'selesai' %}active{% endif %}" href="?status=selesai">
+                Selesai <span class="tab-count">{{ hitung.selesai }}</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link js-nav-loading {% if status == 'ditolak' %}active{% endif %}" href="?status=ditolak">
+                Ditolak <span class="tab-count">{{ hitung.ditolak }}</span>
+            </a>
+        </li>
+    </ul>
+</div>
 
-<div class="card p-3">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+<div class="card data-region">
+    <div class="table-responsive real-content">
+<table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
                     <th>Siswa</th>
@@ -57,12 +75,12 @@
                     {% if status == 'pending' %}
                     <td class="text-end">
                         <form method="POST" action="{% url 'permintaan_reset_proses' p.id %}" class="d-inline"
-                              onsubmit="return confirm('Reset password {{ p.siswa.nis }}? Password lama akan diganti password sementara.')">
+                            onsubmit="return confirm('Reset password {{ p.siswa.nis }}? Password lama akan diganti password sementara.')">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-key"></i> Reset</button>
                         </form>
                         <form method="POST" action="{% url 'permintaan_reset_tolak' p.id %}" class="d-inline"
-                              onsubmit="return confirm('Tolak permintaan reset password {{ p.siswa.nis }}?')">
+                            onsubmit="return confirm('Tolak permintaan reset password {{ p.siswa.nis }}?')">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Tolak</button>
                         </form>

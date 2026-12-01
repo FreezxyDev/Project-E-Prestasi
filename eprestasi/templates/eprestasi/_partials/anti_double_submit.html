@@ -1,0 +1,90 @@
+<!--
+    Cegah form terkirim dua kali.
+    Simpan di: templates/eprestasi/_partials/anti_double_submit.html
+    Pasang dengan: tag include ke berkas ini, ditulis di halaman induk
+    (base.html dan login.html), BUKAN di dalam berkas ini.
+    Jangan menulis tag template (kurung kurawal dan persen) di dalam
+    komentar HTML, karena Django tetap memprosesnya.
+
+    Cara kerja:
+    - Saat form dikirim, semua tombol submit milik form itu (termasuk tombol di
+      luar form yang memakai atribut form="...") dinonaktifkan.
+    - Tombol yang ditekan berubah menjadi "Memproses..." (kalau punya teks).
+    - Pengiriman kedua (klik ganda, tekan Enter dua kali) diblokir.
+    - Kalau konfirmasi confirm() dibatalkan atau validasi HTML5 gagal, form
+      tidak dikunci, karena event submit memang tidak terjadi.
+
+    Pengecualian: tambahkan atribut data-no-lock pada <form> yang tidak
+    perlu dikunci (misalnya form unduh file). Form dengan target="_blank"
+    otomatis dilewati.
+-->
+<script>
+(function () {
+    // Tombol dipulihkan otomatis setelah jeda ini (jaga-jaga untuk unduhan
+    // file atau gangguan jaringan yang membuat halaman tidak berpindah).
+    var PULIH_MS = 20000;
+
+    var SPINNER = '<span class="spinner-border spinner-border-sm me-1" '
+                + 'role="status" aria-hidden="true"></span>';
+
+    function tombolSubmit(form) {
+        // form.elements ikut memuat tombol di luar form yang memakai form="id"
+        return Array.prototype.filter.call(form.elements, function (el) {
+            return el.matches(
+                'button[type="submit"], button:not([type]), input[type="submit"]'
+            );
+        });
+    }
+
+    function kunci(form, pengirim) {
+        tombolSubmit(form).forEach(function (btn) {
+            if (btn === pengirim && btn.tagName === 'BUTTON'
+                && btn.textContent.trim() !== '') {
+                btn.dataset.htmlAsli = btn.innerHTML;
+                btn.innerHTML = SPINNER + 'Memproses...';
+            }
+            btn.disabled = true;
+        });
+    }
+
+    function buka(form) {
+        delete form.dataset.terkirim;
+        tombolSubmit(form).forEach(function (btn) {
+            if (btn.dataset.htmlAsli !== undefined) {
+                btn.innerHTML = btn.dataset.htmlAsli;
+                delete btn.dataset.htmlAsli;
+            }
+            btn.disabled = false;
+        });
+    }
+
+    // Berjalan paling akhir (fase bubbling di document), sehingga kalau
+    // handler lain sudah membatalkan submit, form tidak ikut dikunci.
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+
+        if (e.defaultPrevented) { return; }
+        if (!form || form.tagName !== 'FORM') { return; }
+        if (form.hasAttribute('data-no-lock') || form.target === '_blank') { return; }
+
+        // Pengiriman kedua: blokir.
+        if (form.dataset.terkirim === '1') {
+            e.preventDefault();
+            return;
+        }
+
+        form.dataset.terkirim = '1';
+        var pengirim = e.submitter || null;
+
+        // Ditunda sedikit supaya pengiriman berjalan lebih dulu dan
+        // nilai tombol (jika ada name/value) tetap ikut terkirim.
+        setTimeout(function () { kunci(form, pengirim); }, 0);
+        setTimeout(function () { buka(form); }, PULIH_MS);
+    });
+
+    // Tombol Back / halaman dari cache browser: pulihkan semua form.
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('form[data-terkirim="1"]').forEach(buka);
+    });
+})();
+</script>

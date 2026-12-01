@@ -118,11 +118,11 @@ def _kunci_akun(user, username_input):
                       apakah akun ada atau tidak).
     """
 
-    if user is not None:
+    if user is not None:    
         mentah = f'user:{user.id}'
     else:
         mentah = f'unknown:{username_input.strip().lower()}'
-
+        
     return hashlib.sha256(
         mentah.encode('utf-8')
     ).hexdigest()

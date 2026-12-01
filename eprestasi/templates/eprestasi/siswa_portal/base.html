@@ -28,17 +28,20 @@
 <div class="sidebar" id="sidebar">
     <div class="sidebar-brand">
         <div class="brand-mark"><i class="bi bi-trophy-fill"></i></div>
-        <div>
+        <a href="{% url 'siswa_dashboard' %}" class="brand-link">
             <div class="brand-name">E-Prestasi</div>
             <span class="brand-tag">Rekam Jejak &amp; Portofolio</span>
-        </div>
+        </a>
     </div>
 
-    <nav class="sidebar-nav">
-        <div class="nav-section">
-            <div class="nav-label">AKSES</div>
-            <div class="nav-link"><i class="bi bi-grid"></i><span>{% if siswa.status == 'keluar' %}Siswa Nonaktif{% else %}Siswa{% endif %}</span></div>
-        </div>
+<nav class="sidebar-nav">
+    <div class="nav-section">
+        <div class="nav-label">AKSES</div>
+        <a href="{% url 'siswa_dashboard' %}" class="nav-link {% if active_menu == 'dashboard' %}active{% endif %}">
+            <i class="bi bi-grid"></i>
+            <span>{% if siswa.status == 'keluar' %}Siswa Nonaktif{% else %}Siswa{% endif %}</span>
+        </a>
+    </div>
 
     {% if siswa.status == 'keluar' %}
         <div class="nav-section">

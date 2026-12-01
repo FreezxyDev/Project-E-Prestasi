@@ -1,13 +1,9 @@
 """
 VIEW KHUSUS ADMIN (role: admin & super_admin).
 
-Semua fungsi untuk kebutuhan admin dikumpulkan di sini (sebelumnya tersebar di views.py,
-siswa_admin_views.py, tahun_ajaran_views.py, views_drilldown.py, kelas_views.py, kelulusan_views.py,
-import_views.py, master_views.py, siswa_keluar_views.py, dan sebagian lupa_password_views.py).
-Bagian siswa ada di siswa_views.py, bagian kesiswaan ada di kesiswaan_views.py.
-
 Validasi input memakai form + aturan terpusat (forms.py / form_fields.py / validasi.py).
 """
+import hashlib
 import io
 import json
 import logging
@@ -45,7 +41,7 @@ from .kelas_utils import tahun_ajaran_aktif, tempatkan_ke_kelas, kelas_siswa_akt
 from .log_utils import catat_aktivitas
 from .models import (
     Users, Siswa, Kesiswaan, Tahun_ajaran, Prestasi, LogAktivitas, Kelas, RiwayatKelas,
-    LogPerubahanKelas, Jurusan, KategoriPrestasi, SubkategoriPrestasi, PermintaanResetPassword, DAFTAR_JURUSAN, DAFTAR_TINGKAT, TINGKAT_KE_ROMAWI, NPSN_SMKN_11_BANDUNG,
+    LogPerubahanKelas, LoginAttempt, Jurusan, KategoriPrestasi, SubkategoriPrestasi, PermintaanResetPassword, DAFTAR_JURUSAN, DAFTAR_TINGKAT, TINGKAT_KE_ROMAWI, NPSN_SMKN_11_BANDUNG,
 )
 from .view_utils import (
     PAGE_SIZE, build_sort_toggle, kembali_ke, pengguna_saat_ini, pesan_error_form, ringkas_daftar,
@@ -72,7 +68,7 @@ def _generate_username(identifier, bersihkan_akun_sisa=False):
     if bersihkan_akun_sisa:
         Users.objects.filter(username=identifier, role='siswa', siswa__isnull=True).delete()
 
-    username = identifier
+    username = identifier   
     suffix = 1
     while Users.objects.filter(username=username).exists():
         suffix += 1
@@ -82,10 +78,10 @@ def _generate_username(identifier, bersihkan_akun_sisa=False):
 
 def _naikkan_kelas_siswa_aktif():
     """
-    Dipanggil saat tahun ajaran BARU dibuat dan langsung diaktifkan.
-    Semua siswa berstatus aktif naik 1 tingkat.
+    Dipanggil saat tahun ajaran BARU dibuat dan langsung 'diaktifkan'.
+    Semua siswa berstatus aktif naik 1 (tingkat default siswa awalnya 10).
     Siswa yang sudah berada di tingkat 12 otomatis berubah status menjadi alumni
-    (dan sejak itu tidak bisa lagi upload sertifikat, lihat Siswa.bisa_edit).
+    (dan sejak itu siswa tidak bisa lagi upload sertifikat).
 
     Memakai 3 query UPDATE massal (bukan menyimpan siswa satu per satu).
     Urutan penting: lulus dulu, lalu naik tingkat 10-11, terakhir tingkat < 10 dinormalkan ke 11.
@@ -104,25 +100,25 @@ def _naikkan_kelas_siswa_aktif():
 
 @role_required('admin', 'super_admin')
 def dashboard(request):
+    "dilakukan pemanggilan ini untuk keperluan statistik card & aktivitas di dashboard admin"
     total_siswa_aktif = Siswa.objects.filter(status='aktif').count()
     total_siswa_alumni = Siswa.objects.filter(status='alumni').count()
     total_kesiswaan = Kesiswaan.objects.count()
     total_prestasi = Prestasi.objects.count()
     pending_verifikasi = Prestasi.objects.filter(status='pending').count()
-
     total_users = total_siswa_aktif + total_siswa_alumni + total_kesiswaan
     active_users = total_siswa_aktif + total_kesiswaan
-
+    
     # ---- Aktivitas 7 hari terakhir (upload prestasi per hari) ----
     hari_label = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
     today = timezone.localdate()
     start = today - timedelta(days=6)
     per_hari = {start + timedelta(days=i): 0 for i in range(7)}
-    # Satu query GROUP BY tanggal (sebelumnya semua prestasi 7 hari dibaca satu per satu di Python).
+    # Satu query GROUP BY tanggal .
     for baris in (Prestasi.objects.filter(tanggal_upload__date__gte=start)
-                  .annotate(tgl=TruncDate('tanggal_upload')).values('tgl').annotate(n=Count('id'))):
+                .annotate(tgl=TruncDate('tanggal_upload')).values('tgl').annotate(n=Count('id'))):
         if baris['tgl'] in per_hari:
-            per_hari[baris['tgl']] += baris['n']
+            per_hari[baris['tgl']] = baris['n']
     aktivitas_labels = [hari_label[d.weekday()] for d in sorted(per_hari.keys())]
     aktivitas_data = [per_hari[d] for d in sorted(per_hari.keys())]
 
@@ -224,9 +220,10 @@ STATUS_SISWA_VALID = {'aktif', 'nonaktif', 'alumni', 'keluar'}
 
 @role_required('admin', 'super_admin')
 def siswa_list(request):
-    # Parameter URL dibersihkan & divalidasi: nilai aneh diabaikan (tidak lagi memicu error 500).
+    # Parameter URL dibersihkan & divalidasi: nilai aneh diabaikan.
     q = v.rapikan_spasi(request.GET.get('q', ''))[:100]
     status_filter = request.GET.get('status', '').strip()
+    
     if status_filter not in STATUS_SISWA_VALID:
         status_filter = ''
     f_kelas = v.rapikan_spasi(request.GET.get('kelas', ''))[:100]
@@ -278,7 +275,7 @@ def siswa_list(request):
         ),
         'daftar_jurusan': pilihan_jurusan(),
         'daftar_tingkat': DAFTAR_TINGKAT,
-        'item_label': 'siswa',  # dipakai partial pagination
+        'item_label': 'siswa', 
         # Statistik: selalu dari seluruh data, tidak ikut terfilter
         'total_semua': Siswa.objects.count(),
         'total_aktif': Siswa.objects.filter(status='aktif').count(),
@@ -288,7 +285,7 @@ def siswa_list(request):
         'jenis_keluar_choices': Siswa.JENIS_KELUAR_CHOICES,
         'tahun_ajaran_aktif': ta_aktif.tahun_ajaran if ta_aktif else None,
     }
-    return render(request, 'eprestasi/siswa/list.html', context)  # sesuaikan path template
+    return render(request, 'eprestasi/siswa/list.html', context) 
 
 @role_required('admin', 'super_admin')
 def Create_siswa(request):
@@ -342,6 +339,8 @@ def Create_siswa(request):
     return render(request, 'eprestasi/siswa/form.html', context)
 
 
+from django.db import transaction
+
 @role_required('admin', 'super_admin')
 def Update_siswa(request, siswa_id):
     siswa = get_object_or_404(Siswa, id=siswa_id)
@@ -352,50 +351,72 @@ def Update_siswa(request, siswa_id):
         if form.is_valid():
             data = form.cleaned_data
 
-            # 1. Update Password di Tabel Users (jika diisi)
-            if data.get('password'):
-                user_account.password = make_password(data['password'])
+            with transaction.atomic():
+                # Simpan nilai LAMA sebelum ditimpa
+                nis_lama = siswa.nis
+                nama_lama = siswa.nama
+                username_lama = user_account.username
+                perubahan = []
+
+                # ── Catat perubahan NIS & nama ──
+                nis_berubah = data['nis'] != nis_lama
+                if nis_berubah:
+                    perubahan.append(f'NIS {nis_lama} → {data["nis"]}')
+                if data['nama'] != nama_lama:
+                    perubahan.append(f'nama "{nama_lama or "-"}" → "{data["nama"]}"')
+
+                # ── Akun login ──
+                if data.get('password'):
+                    user_account.password = make_password(data['password'])
+                    perubahan.append('password diganti')  # isinya tidak dicatat
+
+                if nis_berubah:
+                    # Hanya sinkronkan kalau username sebelumnya memang mengikuti NIS lama
+                    # (termasuk yang kena suffix, mis. 10001-2)
+                    if username_lama == nis_lama or username_lama.startswith(f'{nis_lama}-'):
+                        user_account.username = _generate_username(
+                            data['nis'], bersihkan_akun_sisa=True
+                        )
+                        if user_account.username != username_lama:
+                            perubahan.append(f'username {username_lama} → {user_account.username}')
+
                 user_account.save()
 
-            # 2. Update Data Profil di Tabel Siswa
-            perubahan = []
-            kelas_obj = data.get('kelas')
-            if kelas_obj and kelas_obj.nama_kelas != siswa.kelas:
-                perubahan.append(f'kelas {siswa.kelas or "-"} → {kelas_obj.nama_kelas}')
-            # Status 'keluar' hanya diubah lewat tombol Pulihkan (supaya NPSN ikut dipulihkan).
-            status_boleh_diubah = siswa.status != 'keluar'
-            if status_boleh_diubah and siswa.status != (data.get('status') or siswa.status):
-                perubahan.append(f'status {siswa.status} → {data.get("status")}')
+                # ── Kelas & status ──
+                kelas_obj = data.get('kelas')
+                if kelas_obj and kelas_obj.nama_kelas != siswa.kelas:
+                    perubahan.append(f'kelas {siswa.kelas or "-"} → {kelas_obj.nama_kelas}')
+                status_boleh_diubah = siswa.status != 'keluar'
+                if status_boleh_diubah and siswa.status != (data.get('status') or siswa.status):
+                    perubahan.append(f'status {siswa.status} → {data.get("status")}')
 
-            siswa.nis = data['nis']
-            siswa.nama = data['nama']
-            siswa.jurusan = data.get('jurusan', '')
-            if data.get('status') and status_boleh_diubah:
-                siswa.status = data['status']
-            siswa.save()
+                siswa.nis = data['nis']
+                siswa.nama = data['nama']
+                siswa.jurusan = data.get('jurusan', '')
+                if data.get('status') and status_boleh_diubah:
+                    siswa.status = data['status']
+                siswa.save()
 
-            # Perubahan kelas ditulis ke RiwayatKelas tahun ajaran aktif + log perubahan;
-            # Siswa.kelas/tingkat ikut disinkronkan oleh helper.
-            if kelas_obj:
-                tempatkan_ke_kelas(
-                    siswa, kelas_obj,
-                    pengguna_saat_ini(request),
-                    alasan='Diubah lewat form Edit Siswa',
+                if kelas_obj:
+                    tempatkan_ke_kelas(siswa, kelas_obj, pengguna_saat_ini(request),
+                                        alasan='Diubah lewat form Edit Siswa')
+
+                catat_aktivitas(
+                    request, 'akun_diubah',
+                    'Admin mengubah data siswa',
+                    f'Data siswa "{siswa.nama}" (NIS {siswa.nis}) diperbarui.'
+                    + (' Perubahan: ' + '; '.join(perubahan) if perubahan else ''),
+                    modul='siswa',
                 )
 
-            catat_aktivitas(
-                request, 'akun_diubah',
-                'Admin mengubah data siswa',
-                f'Data siswa "{siswa.nama}" (NIS {siswa.nis}) diperbarui.' + (
-                    ' Perubahan: ' + '; '.join(perubahan) if perubahan else ''
-                ),
-                modul='siswa',
-            )
-
+            if user_account.username != username_lama:
+                messages.warning(
+                    request,
+                    f'Username login berubah: {username_lama} → {user_account.username}.'
+                )
             messages.success(request, f'Data akun siswa (NIS {siswa.nis}) berhasil diperbarui.')
             return redirect('siswa_list')
     else:
-        # Pre-fill data form dari instance Siswa saat ini
         kelas_sekarang = kelas_siswa_aktif(siswa)
         form = SiswaAkunForm(siswa_id=siswa.id, kelas_wajib=(siswa.status == 'aktif'), initial={
             'nis': siswa.nis,
@@ -633,29 +654,54 @@ def _ids_terpilih(request, pesan_kosong='Pilih minimal satu data terlebih dahulu
 
 
 @role_required('admin', 'super_admin')
+@require_POST
 def hapus_massal_siswa(request):
-    """Hapus banyak akun siswa sekaligus. Menghapus baris Users -> Siswa, prestasi, riwayat kelas,
-    notifikasi, dst. ikut terhapus lewat cascade (sama seperti hapus satu siswa)."""
-    if request.method != 'POST':
-        return redirect('siswa_list')
-    ids = _ids_terpilih(request, 'Pilih minimal satu siswa terlebih dahulu.')
+    """Hapus banyak akun siswa sekaligus (permanen).
+
+    - Wajib konfirmasi: kolom 'konfirmasi' harus berisi HAPUS (diketik admin di prompt halaman).
+    - Hanya akun ber-role 'siswa' yang dihapus, dan akun yang sedang login selalu dilewati.
+    - Menghapus baris Users -> Siswa, riwayat kelas, log perubahan kelas, prestasi, notifikasi, dst.
+      ikut terhapus lewat cascade (sama seperti hapus satu siswa).
+    - Catatan percobaan login (LoginAttempt) tidak punya relasi FK, jadi dibersihkan manual.
+    - Semua dalam satu transaksi: berhasil semua atau batal semua.
+    """
+    if request.POST.get('konfirmasi', '').strip().upper() != 'HAPUS':
+        messages.error(request, 'Konfirmasi penghapusan tidak valid. Ketik HAPUS untuk melanjutkan.')
+        return kembali_ke(request, 'siswa_list')
+
+    # Nama checkbox di template list.html adalah "siswa_ids", bukan "ids" (default helper)
+    ids = _ids_terpilih(request, 'Pilih minimal satu siswa terlebih dahulu.', nama='siswa_ids')
     if ids is None:
         return kembali_ke(request, 'siswa_list')
 
-    terpilih = list(Siswa.objects.filter(id__in=ids).values_list('nis', 'nama', 'users_id'))
+    saya = request.session.get('user_id')
+    terpilih = list(
+        Siswa.objects
+        .filter(id__in=ids, users__role='siswa')
+        .exclude(users_id=saya)
+        .values_list('id', 'nis', 'nama', 'users_id')
+    )
     if not terpilih:
-        messages.error(request, 'Siswa yang dipilih tidak ditemukan (mungkin sudah dihapus).')
+        messages.error(request, 'Tidak ada siswa yang valid untuk dihapus (mungkin sudah dihapus).')
         return kembali_ke(request, 'siswa_list')
 
-    with transaction.atomic():
-        Users.objects.filter(id__in=[u for _, _, u in terpilih]).delete()
+    id_users = list({u for _, _, _, u in terpilih})
+    kunci_login = [hashlib.sha256(f'user:{uid}'.encode('utf-8')).hexdigest() for uid in id_users]
 
-    daftar = [f'{nama or "-"} ({nis})' for nis, nama, _ in terpilih]
+    with transaction.atomic():
+        LoginAttempt.objects.filter(kunci__in=kunci_login).delete()
+        Users.objects.filter(id__in=id_users, role='siswa').delete()
+
+    daftar = [f'{nama or "-"} ({nis})' for _, nis, nama, _ in terpilih]
+    logger.warning(
+        'Hapus massal siswa: admin_id=%s jumlah=%s siswa_ids=%s',
+        saya, len(terpilih), [i for i, _, _, _ in terpilih],
+    )
     catat_aktivitas(
         request, 'akun_dihapus', f'Admin menghapus {len(terpilih)} siswa (aksi massal)',
         'Akun siswa dihapus: ' + ringkas_daftar(daftar), modul='siswa',
     )
-    messages.success(request, f'{len(terpilih)} akun siswa berhasil dihapus.')
+    messages.success(request, f'{len(terpilih)} akun siswa beserta data terkaitnya berhasil dihapus permanen.')
     return kembali_ke(request, 'siswa_list')
 
 
@@ -1627,7 +1673,7 @@ def riwayat_berdasarkan_kelas(request):
             # Satu query untuk semua siswa (sebelumnya 1 query per siswa).
             perjalanan = {}
             for rk in (RiwayatKelas.objects.filter(siswa_id__in=[r.siswa_id for r in daftar_riwayat])
-                       .select_related('kelas', 'tahun_ajaran').order_by('tahun_ajaran_id')):
+                    .select_related('kelas', 'tahun_ajaran').order_by('tahun_ajaran_id')):
                 perjalanan.setdefault(rk.siswa_id, []).append(rk)
             for r in daftar_riwayat:
                 r.perjalanan = perjalanan.get(r.siswa_id, [])

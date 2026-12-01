@@ -106,6 +106,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+{% include 'eprestasi/_partials/anti_double_submit.html' %}
 <script>
 (function () {
     var jurusanSelect = document.getElementById('id_jurusan');

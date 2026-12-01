@@ -2,7 +2,7 @@
 {% block title %}Upload Prestasi{% endblock %}
 
 {% block content %}
-
+{% include 'eprestasi/_partials/anti_double_submit.html' %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4 class="fw-bold mb-0">Upload Prestasi Baru</h4>
     <a href="{% url 'siswa_prestasi_list' %}" class="btn btn-sm btn-outline-secondary">

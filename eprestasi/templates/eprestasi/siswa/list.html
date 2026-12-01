@@ -3,6 +3,23 @@
 
 {% block title %}Kelola User{% endblock %}
 
+{% block extra_head %}
+<style>
+    /* Bar aksi hapus massal: muncul saat ada baris yang dicentang
+       (class "show" di-toggle oleh skrip bulk di base.html) */
+    .bulk-bar-siswa {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        background: rgba(220, 53, 69, 0.10);
+        border-bottom: 1px solid rgba(220, 53, 69, 0.30);
+    }
+    .bulk-bar-siswa.show { display: flex; }
+</style>
+{% endblock %}
+
 {% block content %}
 
 <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
@@ -109,7 +126,7 @@
             <div class="table-toolbar-search">
                 <i class="bi bi-search"></i>
                 <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm"
-                       placeholder="Cari nama / NIS / kelas...">
+                    placeholder="Cari nama / NIS / kelas...">
             </div>
 
             <div class="dropdown">
@@ -179,11 +196,24 @@
         </div>
         {% endif %}
 
+        <!-- BAR AKSI HAPUS MASSAL (muncul otomatis saat ada baris dicentang) -->
+        <div id="bulkBarSiswa" class="bulk-bar-siswa">
+            <span><strong data-selected-count>0</strong> siswa dipilih</span>
+            <button type="button" class="btn btn-danger btn-sm" id="btnHapusMassal">
+                <i class="bi bi-trash"></i> Hapus Permanen
+            </button>
+        </div>
+
         <!-- Tabel (disembunyikan otomatis saat .is-loading, diganti skeleton) -->
-        <div class="table-responsive real-content">
+        <div class="table-responsive real-content" id="tabelSiswa">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
+                        <th style="width:36px">
+                            <input type="checkbox" class="form-check-input js-select-all"
+                                data-scope="tabelSiswa" data-bulk-bar="bulkBarSiswa"
+                                aria-label="Pilih semua siswa di halaman ini">
+                        </th>
                         <th>No</th>
                         <th class="sortable-th">
                             <a class="js-nav-loading" href="?{% url_replace sort=sort_toggle.nis %}">
@@ -215,6 +245,11 @@
                 <tbody>
                 {% for siswa in page_obj %}
                     <tr>
+                        <td>
+                            <input type="checkbox" class="form-check-input js-row-check"
+                                name="siswa_ids" value="{{ siswa.id }}" form="bulkDeleteForm"
+                                aria-label="Pilih {{ siswa.nama|default:siswa.nis }}">
+                        </td>
                         <td class="text-muted">{{ page_obj.start_index|add:forloop.counter0 }}</td>
                         <td class="fw-semibold">{{ siswa.nis }}</td>
                         <td><code>{{ siswa.users.username }}</code></td>
@@ -229,7 +264,7 @@
                                 <span class="badge badge-alumni">Alumni</span>
                             {% elif siswa.status == 'keluar' %}
                                 <span class="badge bg-secondary-subtle text-secondary border border-secondary"
-                                      title="{{ siswa.get_jenis_keluar_display|default:'' }}{% if siswa.tanggal_keluar %} - {{ siswa.tanggal_keluar|date:'d M Y' }}{% endif %}">
+                                    title="{{ siswa.get_jenis_keluar_display|default:'' }}{% if siswa.tanggal_keluar %} - {{ siswa.tanggal_keluar|date:'d M Y' }}{% endif %}">
                                     {% if siswa.jenis_keluar == 'dikeluarkan' %}Dikeluarkan{% else %}Keluar{% endif %}
                                 </span>
                             {% else %}
@@ -300,6 +335,12 @@
 </form>
 {% endif %}{% endfor %}
 
+<!-- Form hapus MASSAL: checkbox baris terhubung lewat atribut form="bulkDeleteForm" -->
+<form method="POST" action="{% url 'hapus_massal_siswa' %}" id="bulkDeleteForm" class="d-none">
+    {% csrf_token %}
+    <input type="hidden" name="konfirmasi" id="bulkKonfirmasi">
+</form>
+
 <!-- Modal: siswa keluar / dikeluarkan -->
 <div class="modal fade" id="modalKeluar" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
@@ -350,6 +391,23 @@ document.getElementById('modalKeluar').addEventListener('show.bs.modal', functio
     var tombol = e.relatedTarget;
     document.getElementById('formKeluar').action = tombol.getAttribute('data-action');
     document.getElementById('keluarNama').textContent = tombol.getAttribute('data-nama');
+});
+
+/* Hapus massal: minta konfirmasi dengan mengetik HAPUS, lalu kirim form */
+document.getElementById('btnHapusMassal').addEventListener('click', function () {
+    var jumlah = document.querySelectorAll('.js-row-check:checked').length;
+    if (!jumlah) {
+        alert('Pilih minimal satu siswa terlebih dahulu.');
+        return;
+    }
+    var ketik = prompt(
+        'PERHATIAN: ' + jumlah + ' akun siswa beserta riwayat kelas dan log '
+        + 'perubahan kelasnya akan dihapus PERMANEN dan tidak bisa dikembalikan.\n\n'
+        + 'Ketik HAPUS untuk melanjutkan:'
+    );
+    if (ketik === null) { return; }
+    document.getElementById('bulkKonfirmasi').value = ketik;
+    document.getElementById('bulkDeleteForm').submit();
 });
 </script>
 {% endblock %}

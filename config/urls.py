@@ -148,6 +148,10 @@ urlpatterns = [
     path('siswa/import/status/', admin_views.import_siswa_status, name='siswa_import_status'),
     path('siswa/import/tutup/', admin_views.import_siswa_tutup, name='siswa_import_tutup'),
 
+    # --- hapus massal (checkbox di daftar) ---
+    path('siswa/hapus-massal/', admin_views.hapus_massal_siswa, name='hapus_massal_siswa'),
+    path('kesiswaan/hapus-massal/', admin_views.hapus_massal_kesiswaan, name='hapus_massal_kesiswaan'),
+    
     # --- fitur prestasi (kesiswaan & master data) ---
     path('kesiswaan/verifikasi/<int:prestasi_id>/lengkapi/', kesiswaan_views.lengkapi_data, name='kesiswaan_lengkapi_data'),
     path('kesiswaan/rekap/excel/', kesiswaan_views.export_rekap_excel, name='kesiswaan_export_excel'),
