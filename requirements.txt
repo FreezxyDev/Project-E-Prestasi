@@ -6,6 +6,7 @@ colorama==0.4.6
 Django==6.0.7
 django-cloudinary-storage==0.3.0
 django-cors-headers==4.9.0
+django-pwa==2.0.1
 djangorestframework==3.18.1
 et_xmlfile==2.0.0
 idna==3.18
