@@ -3,14 +3,12 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<link rel="manifest" href="{% static 'pwa/manifest.json' %}">
+<link rel="icon" type="image/png" href="{% static "img/icons/icon.png" %}">
 {% include 'eprestasi/_partials/theme_head.html' %}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>E-Prestasi — Show Your Pride</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="manifest" href="{% static 'pwa/manifest.json' %}">
-<meta name="theme-color" content="#2A5934">
-<link rel="apple-touch-icon"
-      href="{% static 'pwa/icon-192.png' %}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/design.css' %}">
@@ -28,6 +26,7 @@
       <li><a href="#tentang">Tentang E-Prestasi</a></li>
       <li><a href="#alur">Alur Kerja</a></li>
       <li><a href="#fitur">Fitur</a></li>
+      <li><a href="#">Instal</a></li>
       <li><a href="#cari">Cari Siswa</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -42,6 +41,7 @@
     <li><a href="#tentang">Tentang E-Prestasi</a></li>
     <li><a href="#alur">Alur Kerja</a></li>
     <li><a href="#fitur">Fitur</a></li>
+    <li><a href="#">Instal</a></li>
     <li><a href="#cari">Cari Siswa</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
@@ -49,7 +49,7 @@
 
 <section id="hero">
   <!-- Background gambar dipasang di sini menggunakan tag static Django -->
-  <div class="hero-bg" style="background-image: url('{% static 'img/icons/icon.png' %}'); background-size: cover; background-position: center; background-repeat: no-repeat;"></div>
+  <div class="hero-bg" style="background-image: url('https://res.cloudinary.com/yt2nmoa9/image/upload/f_auto,q_auto,w_1920/v1791249015/smkn11-bandung_plql4k.png'); background-size: cover; background-position: center; background-repeat: no-repeat;"></div>
   <div class="hero-overlay"></div>
   <div class="wrap hero-in">
     <div class="eyebrow">SMKN 11 BANDUNG</div>
@@ -216,6 +216,53 @@
   </div>
 </footer>
 
+
+<script>
+  // Registrasi Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/static/pwa/sw.js')
+        .then(registration => {
+          console.log('ServiceWorker berhasil didaftarkan:', registration.scope);
+        })
+        .catch(error => {
+          console.log('ServiceWorker gagal didaftarkan:', error);
+        });
+    });
+  }
+  // --- Kode UI Install PWA ---
+let deferredPrompt;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+function handleInstallClick(e) {
+  e.preventDefault();
+  
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then((choiceResult) => {
+      if (choiceResult.outcome === 'accepted') {
+        console.log('PWA diinstal');
+      }
+      deferredPrompt = null;
+    });
+  } else {
+    alert("Untuk menginstal di perangkat ini, silakan gunakan menu browser (titik tiga) lalu pilih 'Tambahkan ke Layar Utama' / 'Install App'.");
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Pastikan ID tombol ini ada di HTML Anda
+  const btnDesktop = document.getElementById('btn-install-desktop');
+  const btnMobile = document.getElementById('btn-install-mobile');
+  
+  if (btnDesktop) btnDesktop.addEventListener('click', handleInstallClick);
+  if (btnMobile) btnMobile.addEventListener('click', handleInstallClick);
+});
+</script>
 <script>
 const nav=document.getElementById('nav');
 addEventListener('scroll',()=>nav.classList.toggle('on',scrollY>40));
@@ -300,20 +347,5 @@ searchInput.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
 searchInput.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(doSearch,350);});
 </script>
 {% include 'eprestasi/_partials/toast.html' %}
-<script>
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register(
-                "{% static 'pwa/service-worker.js' %}"
-            )
-            .then(registration => {
-                console.log("PWA berhasil didaftarkan:", registration);
-            })
-            .catch(error => {
-                console.error("PWA gagal:", error);
-            });
-        });
-    }
-</script>
 </body>
 </html>

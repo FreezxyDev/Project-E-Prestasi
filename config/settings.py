@@ -5,6 +5,7 @@ Django settings for config project.
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+import pwa
 import resend
 # Load environment variables dari file .env
 load_dotenv()
@@ -18,7 +19,6 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-#zd^1((1@f6wx87z!2g*u
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
-
 
 ALLOWED_HOSTS = [
     'localhost',
@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'pwa',
     'cloudinary_storage',  # Harus diletakkan sebelum staticfiles
     'cloudinary',
     'eprestasi',
@@ -151,6 +152,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = [
     BASE_DIR /"eprestasi" / "static",
+    
 ]
 
 # MEDIA & STATIC STORAGE
@@ -181,3 +183,32 @@ RESEND_FROM_EMAIL = os.environ.get(
 # ==== OTP ke no HP (WhatsApp via Fonnte) ====
 OTP_HP_PROVIDER = os.environ.get('OTP_HP_PROVIDER', 'console')
 FONNTE_TOKEN = os.environ.get('FONNTE_TOKEN', '')
+
+PWA_APP_NAME = 'E-Prestasi'
+PWA_APP_DESCRIPTION = "Aplikasi E-Prestasi untuk mempermudah pengelolaan prestasi siswa."
+PWA_APP_THEME_COLOR = '#0A0302'
+PWA_APP_BACKGROUND_COLOR = '#ffffff'
+PWA_APP_DISPLAY = 'standalone'  # Membuka tanpa address bar browser
+PWA_APP_SCOPE = '/'
+PWA_APP_ORIENTATION = 'any'
+PWA_APP_START_URL = '/'
+PWA_APP_STATUS_BAR_COLOR = 'default'
+
+# Konfigurasi ikon (pastikan path benar)
+PWA_APP_ICONS = [
+    {
+        'src': '/static/img/icons/icon-192x192.png',
+        'sizes': '160x160'
+    }
+]
+
+# Layar splash (opsional)
+PWA_APP_SPLASH_SCREEN = [
+    {
+        'src': '/static/img/icons/icon-512x512.png',
+        'media': '(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)'
+    }
+]
+
+PWA_APP_DIR = 'ltr'
+PWA_APP_LANG = 'id-ID'  # Sesuaikan dengan bahasa Anda
