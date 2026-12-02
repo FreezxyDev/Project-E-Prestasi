@@ -2,7 +2,7 @@
   "name": "E-Prestasi — Show Your Pride",
   "short_name": "E-Prestasi",
   "description": "Platform portofolio digital prestasi siswa SMKN 11 Bandung",
-  "start_url": "/",
+  "start_url": "/login/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#5473FF",
