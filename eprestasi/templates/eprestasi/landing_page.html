@@ -221,7 +221,7 @@
   // Registrasi Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/static/pwa/sw.js')
+      navigator.serviceWorker.register('/sw.js', { scope: '/' })
         .then(registration => {
           console.log('ServiceWorker berhasil didaftarkan:', registration.scope);
         })

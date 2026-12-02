@@ -23,6 +23,7 @@ from eprestasi import auth_views
 from eprestasi import admin_views
 from eprestasi import siswa_views
 from eprestasi import kesiswaan_views
+from django.views.generic import TemplateView
 
 urlpatterns = [
     # Autentikasi
@@ -157,4 +158,6 @@ urlpatterns = [
     path('kesiswaan/rekap/excel/', kesiswaan_views.export_rekap_excel, name='kesiswaan_export_excel'),
     path('kesiswaan/rekap/cetak/', kesiswaan_views.cetak_rekap, name='kesiswaan_cetak_rekap'),
     path('master-prestasi/', admin_views.master_prestasi, name='master_prestasi'),
+    
+    path('sw.js', TemplateView.as_view(template_name="sw.js", content_type="application/javascript"), name='sw.js'),
 ]
