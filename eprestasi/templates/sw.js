@@ -2,9 +2,9 @@ const CACHE_NAME = 'eprestasi-v1';
 const urlsToCache = [
     '/',
     '/static/css/design.css',
-    '/static/images/icons/icon-192x192.png',
-    '/static/images/icons/icon-512x512.png',
-    '/static/images/icons/icon.png'
+    '/static/img/icons/icon-192x192.png',
+    '/static/img/icons/icon-512x512.png',
+    '/static/img/icons/icon.png'
 ];
 
 // Install Service Worker

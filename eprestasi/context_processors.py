@@ -7,10 +7,7 @@ BATAS_NOTIF = 5
 
 def notifikasi_kesiswaan(request):
     """
-    Notifikasi bel di topnav. Nama fungsi dipertahankan supaya settings.py
-    tidak perlu diubah, tapi sekarang melayani dua role:
-    - kesiswaan : pengajuan pending (dibaca/belum per akun kesiswaan)
-    - siswa     : hasil verifikasi prestasi miliknya (NotifikasiSiswa)
+    Notifikasi bel di topnav. Nama fungsi dipertahankan
     """
     role = request.session.get('role')
     user_id = request.session.get('user_id')

@@ -14,11 +14,7 @@ def login (view_func):
     return wrapper
 
 def role_required(*allowed_roles, allow_nonaktif=False):
-    """
-    allow_nonaktif=True -> view ini boleh dibuka siswa NONAKTIF (siswa yang sudah
-    keluar/dikeluarkan). Tanpa itu, siswa nonaktif yang membuka view ini dialihkan
-    ke halaman QR Code (satu-satunya halaman portal yang boleh mereka pakai).
-    """
+
     def decorator(view_func):
         @wraps (view_func)
         def wrapper(request, *args, **kwargs):

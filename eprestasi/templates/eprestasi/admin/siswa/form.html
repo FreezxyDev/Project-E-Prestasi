@@ -1,0 +1,149 @@
+{% extends 'eprestasi/admin/B_admin.html' %}
+{% block title %}{% if mode == 'edit' %}Edit Siswa{% else %}Tambah Siswa{% endif %}{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <h4>{% if mode == 'edit' %}Edit Akun Siswa{% else %}Tambah Akun Siswa{% endif %}</h4>
+</div>
+
+<div class="card p-4 form-card form-md">
+
+    {% if mode != 'edit' %}
+        <p class="text-muted small mb-3">
+            Admin memasukkan data NIS, Nama, Kelas, Jurusan, dan Password awal. 
+            Username login akan dibuat otomatis dari NIS.
+        </p>
+    {% endif %}
+
+    {% if mode == 'edit' and siswa.status == 'keluar' %}
+        <div class="alert alert-secondary d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <strong>{% if siswa.jenis_keluar == 'dikeluarkan' %}Siswa dikeluarkan{% else %}Siswa keluar{% endif %}</strong>
+                {% if siswa.tanggal_keluar %}per {{ siswa.tanggal_keluar|date:"d M Y" }}{% endif %}.
+                Akun berstatus siswa nonaktif: masih bisa login, tapi hanya untuk melihat portofolio dan QR Code (tidak bisa upload prestasi).
+                {% if siswa.keterangan_keluar %}<div class="small text-muted">{{ siswa.keterangan_keluar }}</div>{% endif %}
+            </div>
+            <button type="submit" form="pulihkanFormEdit" class="btn btn-sm btn-outline-success"
+                    onclick="return confirm('Pulihkan siswa ini menjadi aktif? Akses penuh dipulihkan.')">
+                <i class="bi bi-arrow-counterclockwise"></i> Pulihkan
+            </button>
+        </div>
+        <form method="POST" action="{% url 'pulihkan_siswa' siswa.id %}" id="pulihkanFormEdit" class="d-none">{% csrf_token %}</form>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="form-layout">
+            <div class="form-subtitle"><i class="bi bi-person-vcard"></i> Identitas Siswa</div>
+            <div class="form-field">
+                <label class="form-label">NIS</label>
+                {{ form.nis }}
+                {{ form.nis.errors }}
+            </div>
+            <div class="form-field">
+                <label class="form-label">Nama Lengkap</label>
+                {{ form.nama }}
+                {{ form.nama.errors }}
+            </div>
+
+            <div class="form-subtitle"><i class="bi bi-mortarboard"></i> Data Akademik</div>
+            <div class="form-field">
+                <label class="form-label">Jurusan</label>
+                {{ form.jurusan }}
+                {{ form.jurusan.errors }}
+            </div>
+            <div class="form-field">
+                <label class="form-label">Kelas</label>
+                {{ form.kelas }}
+                {{ form.kelas.errors }}
+                <div class="form-text">Pilih Jurusan dulu untuk memunculkan pilihan Kelas.</div>
+            </div>
+            {% if form.tingkat %}
+            <div class="form-field">
+                <label class="form-label">Tingkat</label>
+                {{ form.tingkat }}
+                {{ form.tingkat.errors }}
+            </div>
+            {% endif %}
+            {% if form.status and siswa.status != 'keluar' %}
+            <div class="form-field">
+                <label class="form-label">Status</label>
+                {{ form.status }}
+                {{ form.status.errors }}
+            </div>
+            {% endif %}
+
+            <div class="form-subtitle"><i class="bi bi-shield-lock"></i> Keamanan Akun</div>
+            <div class="form-field">
+                <label class="form-label">Password{% if mode == 'edit' %} Baru (Opsional){% endif %}</label>
+                {{ form.password }}
+                {% if form.password.help_text %}
+                    <div class="form-text">{{ form.password.help_text }}</div>
+                {% endif %}
+                {{ form.password.errors }}
+            </div>
+
+            <div class="form-field">
+                <label class="form-label">Konfirmasi Password{% if mode == 'edit' %} Baru{% endif %}</label>
+                {{ form.konfirmasi_password }}
+                {{ form.konfirmasi_password.errors }}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'siswa_list' %}" class="btn btn-outline-secondary">Batal</a>
+                <button type="submit" class="btn btn-primary">
+                    {% if mode == 'edit' %}Simpan Perubahan{% else %}Buat Akun{% endif %}
+                </button>
+            </div>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% include 'eprestasi/_partials/anti_double_submit.html' %}
+<script>
+(function () {
+    var jurusanSelect = document.getElementById('id_jurusan');
+    var kelasSelect = document.getElementById('id_kelas');
+    if (!jurusanSelect || !kelasSelect) return;
+
+    // Simpan semua <option> Kelas asli sebelum difilter
+    var semuaOpsiKelas = Array.prototype.slice.call(kelasSelect.options);
+    var kelasTerpilihAwal = kelasSelect.value;
+
+    function filterKelas() {
+        var jurusanTerpilih = jurusanSelect.value;
+        var nilaiSaatIni = kelasSelect.value;
+
+        kelasSelect.innerHTML = '';
+        semuaOpsiKelas.forEach(function (opt) {
+            var jurusanOpsi = opt.getAttribute('data-jurusan');
+            // Opsi kosong ("-- Pilih Jurusan dulu --") selalu ditampilkan
+            if (!opt.value || !jurusanTerpilih || jurusanOpsi === jurusanTerpilih) {
+                kelasSelect.appendChild(opt.cloneNode(true));
+            }
+        });
+
+        // Pertahankan pilihan lama kalau masih valid untuk jurusan baru
+        var opsiMasihAda = Array.prototype.some.call(kelasSelect.options, function (o) {
+            return o.value === nilaiSaatIni;
+        });
+        kelasSelect.value = opsiMasihAda ? nilaiSaatIni : '';
+    }
+
+    jurusanSelect.addEventListener('change', filterKelas);
+
+    // Filter begitu halaman dibuka (mode edit -> jurusan sudah terisi)
+    filterKelas();
+    if (kelasTerpilihAwal) {
+        kelasSelect.value = kelasTerpilihAwal;
+    }
+})();
+</script>
+{% endblock %}

@@ -18,7 +18,7 @@ from .models import Siswa
 
 def landing_page(request):
     """Halaman landing page (awal) aplikasi e-prestasi."""
-    return render(request, 'eprestasi/landing_page.html')
+    return render(request, 'eprestasi/general/PGlanding.html')
 
 
 def cari_siswa_api(request):

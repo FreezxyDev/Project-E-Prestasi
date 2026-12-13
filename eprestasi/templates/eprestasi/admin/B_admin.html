@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+{% include 'eprestasi/_partials/theme_head.html' %}
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin{% endblock %} - E-Prestasi</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'css/design.css' %}">
+<script>
+    /* Ambil warna dari design.css supaya chart ikut desain (satu sumber warna) */
+    function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+</script>
+{% block extra_head %}{% endblock %}
+</head>
+<body class="page-shell page-admin {% block body_class %}{% endblock %}">
+
+<div id="page-loading-bar"></div>
+
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-mark">&gt;_</div>
+        <div>
+            <div class="brand-name">E-Prestasi</div>
+            <span class="brand-tag">ADMIN PANEL</span>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section">
+            <div class="nav-label">OVERVIEW</div>
+            <a href="{% url 'dashboard' %}" class="nav-link {% if active_menu == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">MANAGEMENT</div>
+            <a href="{% url 'siswa_list' %}" class="nav-link {% if active_menu == 'siswa' or active_menu == 'kesiswaan' %}active{% endif %}">
+                <i class="bi bi-people"></i><span>Kelola User</span>
+            </a>
+            <a href="{% url 'tahun_ajaran_list' %}" class="nav-link {% if active_menu == 'tahun_ajaran' %}active{% endif %}">
+                <i class="bi bi-calendar3"></i><span>Tahun Ajaran</span>
+            </a>
+            <a href="{% url 'master_prestasi' %}" class="nav-link {% if active_menu == 'master_prestasi' %}active{% endif %}">
+                <i class="bi bi-tags"></i><span>Kategori Prestasi</span>
+            </a>
+            <a href="{% url 'pengelolaan_kelas' %}" class="nav-link {% if active_menu == 'pengelolaan_kelas' %}active{% endif %}">
+                <i class="bi bi-diagram-3"></i><span>Pengelolaan Kelas</span>
+            </a>
+            <a href="{% url 'kelulusan_alumni' %}" class="nav-link {% if active_menu == 'kelulusan_alumni' %}active{% endif %}">
+                <i class="bi bi-mortarboard-fill"></i><span>Kelulusan &amp; Alumni</span>
+            </a>
+            <a href="{% url 'permintaan_reset_list' %}" class="nav-link {% if active_menu == 'permintaan_reset' %}active{% endif %}">
+                <i class="bi bi-key"></i><span>Reset Password</span>
+                {% if permintaan_reset_pending %}<span class="badge rounded-pill bg-danger ms-auto">{{ permintaan_reset_pending }}</span>{% endif %}
+            </a>
+        </div>
+
+        {% if request.session.role == 'super_admin' %}
+        <div class="nav-section">
+            <div class="nav-label">SYSTEM</div>
+            <a href="{% url 'admin_list' %}" class="nav-link {% if active_menu == 'admin' %}active{% endif %}">
+                <i class="bi bi-shield-lock"></i><span>Kelola Admin</span>
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="nav-section">
+            <div class="nav-label">AKUN</div>
+            <a href="{% url 'profil_admin' %}" class="nav-link {% if active_menu == 'profil_admin' %}active{% endif %}">
+                <i class="bi bi-person-gear"></i><span>Profil &amp; Password</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="{% url 'profil_admin' %}" class="sidebar-user" title="Profil saya">
+            <div class="user-avatar">{{ request.session.username|slice:":2"|upper }}</div>
+            <div class="user-meta">
+                <div class="user-name">{{ request.session.username }}</div>
+                <div class="user-role">{% if request.session.role == 'super_admin' %}Super Admin{% else %}Administrator{% endif %}</div>
+            </div>
+        </a>
+        <a href="{% url 'logout' %}" class="logout-link">
+            <i class="bi bi-box-arrow-right"></i><span>Keluar</span>
+        </a>
+    </div>
+</div>
+
+<div class="main-wrap">
+
+    <div class="topnav">
+        <div class="topnav-left">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle"><i class="bi bi-list"></i></button>
+            <form class="topnav-search" action="{% url 'siswa_list' %}" method="get">
+                <i class="bi bi-search"></i>
+                <input type="text" name="q" placeholder="Search anything...">
+                <span class="kbd">&#8984;K</span>
+            </form>
+        </div>
+        <div class="topnav-actions">
+{% include 'eprestasi/_partials/theme_toggle.html' %}
+            <a href="{% url 'profil_admin' %}" class="topnav-avatar text-decoration-none" title="Profil saya">{{ request.session.username|slice:":2"|upper }}</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        {% block content %}{% endblock %}
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarEl = document.getElementById('sidebar');
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', () => sidebarEl.classList.toggle('open'));
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 992 && sidebarEl.classList.contains('open')
+                && !sidebarEl.contains(e.target) && e.target !== sidebarToggle && !sidebarToggle.contains(e.target)) {
+                sidebarEl.classList.remove('open');
+            }
+        });
+    }
+
+    /* ================================================================
+       LOADING STATE saat pindah halaman/filter/sort/pagination.
+       Karena halaman full-reload (bukan AJAX), efeknya berupa:
+       1. Top progress bar (semua halaman, otomatis, tanpa markup tambahan).
+       2. Skeleton pada region yang ditandai [data-skeleton-root] (kalau ada
+          di halaman ini) -- dipicu oleh elemen apa pun berclass
+          "js-nav-loading" (link sort/paginasi) atau form berclass
+          "js-filter-form" (form search/filter).
+       ================================================================ */
+    (function () {
+        const bar = document.getElementById('page-loading-bar');
+        function startLoading() {
+            if (bar) { bar.classList.add('active'); }
+            document.querySelectorAll('[data-skeleton-root]').forEach((el) => el.classList.add('is-loading'));
+        }
+        document.addEventListener('click', function (e) {
+            const link = e.target.closest('a.js-nav-loading, .pg-pills a, .sortable-th a');
+            if (link && link.href && !link.target) { startLoading(); }
+        });
+        document.addEventListener('submit', function (e) {
+            if (e.target.matches && e.target.matches('.js-filter-form')) { startLoading(); }
+        });
+        window.addEventListener('pageshow', function () {
+            if (bar) { bar.classList.remove('active'); }
+            document.querySelectorAll('[data-skeleton-root]').forEach((el) => el.classList.remove('is-loading'));
+        });
+    })();
+
+    /* Bulk action bar generik: checkbox "pilih semua" + checkbox per-baris.
+       Dipakai oleh halaman yang punya bulk action (misal Proses Kelulusan).
+       Membutuhkan: input.js-select-all, input.js-row-check, elemen dgn
+       id sesuai data-bulk-bar milik select-all, dan span[data-selected-count]. */
+    document.querySelectorAll('.js-select-all').forEach(function (master) {
+        const scope = document.getElementById(master.dataset.scope);
+        if (!scope) return;
+        const rowChecks = () => scope.querySelectorAll('.js-row-check');
+        const bar = document.getElementById(master.dataset.bulkBar);
+        function refresh() {
+            const checked = Array.from(rowChecks()).filter((c) => c.checked);
+            if (bar) {
+                bar.classList.toggle('show', checked.length > 0);
+                const countEl = bar.querySelector('[data-selected-count]');
+                if (countEl) countEl.textContent = checked.length;
+            }
+        }
+        master.addEventListener('change', function () {
+            rowChecks().forEach((c) => { if (!c.disabled) c.checked = master.checked; });
+            refresh();
+        });
+        scope.addEventListener('change', function (e) {
+            if (e.target.classList.contains('js-row-check')) {
+                if (!e.target.checked) master.checked = false;
+                refresh();
+            }
+        });
+        refresh();
+    });
+</script>
+<script src="{% static 'js/validasi-form.js' %}" defer></script>
+{% block extra_scripts %}{% endblock %}
+{% include 'eprestasi/_partials/toast.html' %}
+{% include 'eprestasi/_partials/import_widget.html' %}
+</body>
+</html>

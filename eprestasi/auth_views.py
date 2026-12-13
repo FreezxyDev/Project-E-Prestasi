@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 # Batas per AKUN (ketat)
 MAKS_PERCOBAAN_GAGAL = 5
 
-# Batas per IP (longgar, supaya satu sekolah di satu IP tetap aman)
+# Batas per IP 
 MAKS_GAGAL_PER_IP = 50
 
 DURASI_KUNCI = timedelta(minutes=15)
@@ -47,8 +47,6 @@ def _ip_klien(request):
     2. X-Forwarded-For (entri pertama)
     3. REMOTE_ADDR
 
-    Catatan: header CF-Connecting-IP dan X-Forwarded-For bisa dipalsukan
-    jika server dapat diakses langsung tanpa lewat Cloudflare/proxy.
     """
 
     meta = request.META
@@ -108,15 +106,6 @@ def _cari_user(username_input):
 # =========================================================
 
 def _kunci_akun(user, username_input):
-    """
-    Kunci hitungan percobaan berdasarkan AKUN.
-
-    - Akun ada     -> pakai user.id, sehingga username/NIS/NIP
-                      berbagi hitungan yang sama.
-    - Akun tak ada -> pakai input yang dinormalisasi, supaya perilaku
-                      dan pesan error tetap sama (tidak membocorkan
-                      apakah akun ada atau tidak).
-    """
 
     if user is not None:    
         mentah = f'user:{user.id}'
@@ -129,10 +118,6 @@ def _kunci_akun(user, username_input):
 
 
 def _kunci_ip(request):
-    """
-    Kunci hitungan percobaan berdasarkan IP klien
-    (dipakai untuk batas longgar anti password spraying).
-    """
 
     return hashlib.sha256(
         f'ip:{_ip_klien(request)}'.encode('utf-8')
@@ -166,11 +151,6 @@ def _format_sisa_waktu(selisih):
 # =========================================================
 
 def _set_info_kunci(request, sisa):
-    """
-    Simpan info kunci ke session agar bisa ditampilkan
-    di halaman login setelah redirect.
-    Pastikan settings.py: TIME_ZONE = 'Asia/Jakarta', USE_TZ = True.
-    """
 
     sampai = timezone.localtime(timezone.now() + sisa)
 
@@ -183,10 +163,6 @@ def _set_info_kunci(request, sisa):
 # =========================================================
 
 def _sisa_kunci(kunci):
-    """
-    Mengembalikan sisa waktu penguncian.
-    Jika tidak terkunci, mengembalikan None.
-    """
 
     rec = LoginAttempt.objects.filter(
         kunci=kunci
@@ -265,18 +241,6 @@ def _catat_gagal(kunci, maks=MAKS_PERCOBAAN_GAGAL):
 # =========================================================
 
 def login_view(request):
-    """
-    Halaman login otomatis.
-    Mendeteksi role:
-    - siswa
-    - kesiswaan
-    - admin
-    - super_admin
-
-    Menggunakan pola Post/Redirect/Get (PRG)
-    untuk mencegah pengiriman ulang form ketika refresh.
-    """
-
     # -----------------------------------------------------
     # 1. JIKA SUDAH LOGIN, ARAHKAN KE DASHBOARD
     # -----------------------------------------------------
@@ -514,7 +478,7 @@ def login_view(request):
 
     return render(
         request,
-        'eprestasi/login.html',
+        'eprestasi/general/PGlogin.html',
         {
             'kunci_detik': request.session.pop('kunci_detik', None),
             'kunci_sampai': request.session.pop('kunci_sampai', None),

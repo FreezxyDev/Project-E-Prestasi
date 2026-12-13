@@ -1,13 +1,3 @@
-"""
-Halaman error kustom E-Prestasi (400, 403, 404, 405, 413, 500, 503, dst).
-
-Tujuannya: pengguna tidak pernah melihat halaman error bawaan Django. Yang tampil
-adalah halaman bertema E-Prestasi berisi kode error, penjelasan singkat, dan tombol
-kembali. Untuk error 500, setiap kejadian diberi ID referensi yang sama dengan yang
-dicatat di log server, sehingga admin bisa mencari penyebabnya dari ID itu.
-
-Cara pasang: lihat README_ERROR_PAGES.md.
-"""
 import logging
 import uuid
 

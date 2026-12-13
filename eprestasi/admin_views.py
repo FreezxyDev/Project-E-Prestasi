@@ -198,7 +198,7 @@ def dashboard(request):
         'activity_log': activity_log,
         'recent_users': recent_users,
     }
-    return render(request, 'eprestasi/dashboard.html', context)
+    return render(request, 'eprestasi/admin/D_admin.html', context)
 
 
 # ======================================================================
@@ -1795,7 +1795,7 @@ def kelulusan_alumni(request):
     else:
         context.update(_build_kelulusan_context(request))
 
-    return render(request, 'eprestasi/kelulusan/list.html', context)
+    return render(request, 'eprestasi/admin/kelulusan/L_kelulusan.html', context)
 
 
 def _build_kelulusan_context(request):
@@ -2676,7 +2676,7 @@ def admin_list(request):
         'active_menu': 'admin',
         'admin_list': Users.objects.filter(role__in=['admin', 'super_admin']).order_by('-role', '-id'),
     }
-    return render(request, 'eprestasi/admin_akun/list.html', context)
+    return render(request, 'eprestasi/admin/L_admin.html', context)
 
 
 @role_required('super_admin')
@@ -2703,7 +2703,7 @@ def Create_admin(request):
         form = AdminAkunForm()
 
     context = {'active_menu': 'admin', 'form': form, 'mode': 'tambah'}
-    return render(request, 'eprestasi/admin_akun/form.html', context)
+    return render(request, 'eprestasi/admin/T_admin.html', context)
 
 
 @role_required('super_admin')
@@ -2728,7 +2728,7 @@ def Update_admin(request, admin_id):
         form = AdminAkunForm(admin_id=admin_user.id, initial={'username': admin_user.username})
 
     context = {'active_menu': 'admin', 'form': form, 'mode': 'edit', 'admin_user': admin_user}
-    return render(request, 'eprestasi/admin_akun/form.html', context)
+    return render(request, 'eprestasi/admin/T_admin.html', context)
 
 
 @role_required('super_admin')
@@ -2800,4 +2800,4 @@ def profil_admin(request):
         'form': form,
         'password_min_length': PASSWORD_MIN_LENGTH,
     }
-    return render(request, 'eprestasi/admin_akun/profil.html', context)
+    return render(request, 'eprestasi/admin/P_admin.html', context)

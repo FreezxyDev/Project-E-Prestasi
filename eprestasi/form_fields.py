@@ -1,9 +1,3 @@
-"""
-Field form siap pakai: sudah membawa sanitasi + aturan validasi + pesan Bahasa Indonesia.
-
-Cukup tulis  `nis = NisField(label='NIS')`  di form -- tidak perlu mengulang aturan di tiap form.
-Aturan aslinya ada di `validasi.py`.
-"""
 from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, MinLengthValidator, URLValidator

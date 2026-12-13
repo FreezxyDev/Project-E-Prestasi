@@ -230,13 +230,7 @@ class TahunAjaranForm(forms.Form):
 
 
 class AdminAkunForm(forms.Form):
-    """
-    Form kelola akun admin, hanya bisa diakses super_admin.
-    CATATAN: form ini hanya bisa membuat role='admin' (admin biasa).
-    Membuat/menaikkan seseorang jadi 'super_admin' sengaja TIDAK disediakan lewat web
-    sama sekali -- itu cuma bisa lewat command `python manage.py buat_admin --super`
-    di terminal, supaya hak akses tertinggi tidak bisa dibuat lewat form manapun.
-    """
+
     username = UsernameField(label='Username', placeholder='Username login admin (huruf/angka, tanpa spasi)')
     password = PasswordField(
         required=False, label='Password', placeholder='Minimal %d karakter' % v.PASSWORD_MIN,
@@ -274,7 +268,7 @@ class AdminAkunForm(forms.Form):
 
 
 class AdminGantiPasswordForm(forms.Form):
-    """Ganti password oleh admin sendiri (wajib menyebut password saat ini)."""
+
     password_lama = PasswordField(
         baru=False, label='Password saat ini', autocomplete='current-password',
         placeholder='Masukkan password saat ini',
