@@ -285,7 +285,7 @@ def siswa_list(request):
         'jenis_keluar_choices': Siswa.JENIS_KELUAR_CHOICES,
         'tahun_ajaran_aktif': ta_aktif.tahun_ajaran if ta_aktif else None,
     }
-    return render(request, 'eprestasi/siswa/list.html', context) 
+    return render(request, 'eprestasi/admin/siswa/list.html', context) 
 
 @role_required('admin', 'super_admin')
 def Create_siswa(request):
@@ -336,7 +336,7 @@ def Create_siswa(request):
         form = SiswaAkunForm()
 
     context = {'active_menu': 'siswa', 'form': form, 'mode': 'tambah'}
-    return render(request, 'eprestasi/siswa/form.html', context)
+    return render(request, 'eprestasi/admin/siswa/form.html', context)
 
 
 from django.db import transaction
@@ -427,7 +427,7 @@ def Update_siswa(request, siswa_id):
         })
 
     context = {'active_menu': 'siswa', 'form': form, 'mode': 'edit', 'siswa': siswa}
-    return render(request, 'eprestasi/siswa/form.html', context)
+    return render(request, 'eprestasi/admin/siswa/form.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -538,7 +538,7 @@ def kesiswaan_list(request):
         'active_menu': 'kesiswaan',
         'kesiswaan_list': Kesiswaan.objects.select_related('user').all().order_by('-id'),
     }
-    return render(request, 'eprestasi/kesiswaan/list.html', context)
+    return render(request, 'eprestasi/admin/kesiswaan/list.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -576,7 +576,7 @@ def Create_kesiswaan(request):
         form = KesiswaanAkunForm()
 
     context = {'active_menu': 'kesiswaan', 'form': form, 'mode': 'tambah'}
-    return render(request, 'eprestasi/kesiswaan/form.html', context)
+    return render(request, 'eprestasi/admin/kesiswaan/form.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -609,7 +609,7 @@ def Update_kesiswaan(request, kesiswaan_id):
         form = KesiswaanAkunForm(kesiswaan_id=kesiswaan.id, initial={'nip': kesiswaan.nip})
 
     context = {'active_menu': 'kesiswaan', 'form': form, 'mode': 'edit', 'kesiswaan': kesiswaan}
-    return render(request, 'eprestasi/kesiswaan/form.html', context)
+    return render(request, 'eprestasi/admin/kesiswaan/form.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -806,7 +806,7 @@ def tahun_ajaran_list(request):
         'tahun_ajaran_aktif': Tahun_ajaran.objects.filter(status='aktif').first(),
         'form_tambah': TahunAjaranForm(initial={'status': 'nonaktif'}),
     }
-    return render(request, 'eprestasi/tahun_ajaran/list.html', context)
+    return render(request, 'eprestasi/admin/tahun_ajaran/list.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -890,7 +890,7 @@ def Create_tahun_ajaran(request):
         form = TahunAjaranForm(initial={'status': 'nonaktif'})
 
     context = {'active_menu': 'tahun_ajaran', 'form': form, 'mode': 'tambah'}
-    return render(request, 'eprestasi/tahun_ajaran/form.html', context)
+    return render(request, 'eprestasi/admin/tahun_ajaran/form.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -925,7 +925,7 @@ def Update_tahun_ajaran(request, tahun_ajaran_id):
         })
 
     context = {'active_menu': 'tahun_ajaran', 'form': form, 'mode': 'edit', 'tahun': tahun}
-    return render(request, 'eprestasi/tahun_ajaran/form.html', context)
+    return render(request, 'eprestasi/admin/tahun_ajaran/form.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -1007,7 +1007,7 @@ def tahun_ajaran_kelas(request, tahun_id):
     sudah_punya_kelas = RiwayatKelas.objects.filter(tahun_ajaran=tahun).values('siswa_id')
     tanpa_kelas = Siswa.objects.filter(status='aktif').exclude(id__in=sudah_punya_kelas).count()
 
-    return render(request, 'eprestasi/tahun_ajaran/kelas_list.html', {
+    return render(request, 'eprestasi/admin/tahun_ajaran/kelas_list.html', {
         'active_menu': 'tahun_ajaran',
         'tahun': tahun,
         'daftar_kelas': daftar_kelas,
@@ -1051,7 +1051,7 @@ def tahun_ajaran_kelas_siswa(request, tahun_id, kelas_id):
         jml_diterima=Count('prestasi', filter=Q(prestasi__status='diterima'), distinct=True),
     )
 
-    return render(request, 'eprestasi/tahun_ajaran/siswa_kelas.html', {
+    return render(request, 'eprestasi/admin/tahun_ajaran/siswa_kelas.html', {
         'active_menu': 'tahun_ajaran',
         'tahun': tahun,
         'kelas': kelas,
@@ -1179,7 +1179,7 @@ def pengelolaan_kelas(request):
         'jumlah_kelas': len(daftar_kelas_tahun_ini),
         'form_naik_otomatis': NaikkanOtomatisForm(),
     }
-    return render(request, 'eprestasi/pengelolaan_kelas/list.html', context)
+    return render(request, 'eprestasi/admin/pengelolaan_kelas/list.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -1475,7 +1475,7 @@ def kelola_kelas(request):
         'form_salin': SalinKelasForm(),
         'daftar_jurusan': pilihan_jurusan(),
     }
-    return render(request, 'eprestasi/pengelolaan_kelas/kelola_kelas.html', context)
+    return render(request, 'eprestasi/admin/pengelolaan_kelas/kelola_kelas.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -1639,7 +1639,7 @@ def riwayat_kelas_siswa(request, siswa_id):
         'log_perubahan': log_perubahan,
         'perjalanan_kelas': [r.kelas.nama_kelas for r in riwayat],
     }
-    return render(request, 'eprestasi/pengelolaan_kelas/riwayat_siswa.html', context)
+    return render(request, 'eprestasi/admin/pengelolaan_kelas/riwayat_siswa.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -1689,7 +1689,7 @@ def riwayat_berdasarkan_kelas(request):
         'kelas_terpilih': kelas_terpilih,
         'daftar_riwayat': daftar_riwayat,
     }
-    return render(request, 'eprestasi/pengelolaan_kelas/riwayat_kelas.html', context)
+    return render(request, 'eprestasi/admin/pengelolaan_kelas/riwayat_kelas.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -1712,7 +1712,7 @@ def log_perubahan_kelas(request):
         'q': q,
         'daftar_log': log_qs[:300],
     }
-    return render(request, 'eprestasi/pengelolaan_kelas/log_perubahan.html', context)
+    return render(request, 'eprestasi/admin/pengelolaan_kelas/log_perubahan.html', context)
 
 
 # ======================================================================
@@ -2274,7 +2274,7 @@ def import_siswa(request):
 
             if hasil['error_file']:
                 messages.error(request, hasil['error_file'])
-                return render(request, 'eprestasi/siswa/import.html', {'form': form, 'active_menu': 'siswa'})
+                return render(request, 'eprestasi/admin/siswa/import.html', {'form': form, 'active_menu': 'siswa'})
 
             # Disimpan sementara di session, dipakai buat nampilin ringkasan +
             # buat tombol download kredensial (halaman berikutnya, request terpisah).
@@ -2289,7 +2289,7 @@ def import_siswa(request):
         form = ImportSiswaForm()
 
     context = {'form': form, 'active_menu': 'siswa', 'ada_hasil_terakhir': bool(request.session.get('hasil_import_siswa'))}
-    return render(request, 'eprestasi/siswa/import.html', context)
+    return render(request, 'eprestasi/admin/siswa/import.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -2306,7 +2306,7 @@ def hasil_import_siswa(request):
         'jumlah_password_otomatis': sum(1 for b in hasil['berhasil'] if b.get('password_otomatis')),
         'filter_otomatis': request.GET.get('filter') == 'otomatis',
     }
-    return render(request, 'eprestasi/siswa/import_hasil.html', context)
+    return render(request, 'eprestasi/admin/siswa/import_hasil.html', context)
 
 
 @role_required('admin', 'super_admin')
@@ -2562,7 +2562,7 @@ def master_prestasi(request):
         kat.daftar_sub = list(kat.subkategori.all())
         for sub in kat.daftar_sub:
             sub.dipakai = pemakaian.get(sub.pk, 0)
-    return render(request, 'eprestasi/master_prestasi/kelola.html', {
+    return render(request, 'eprestasi/admin/master_prestasi/kelola.html', {
         'active_menu': 'master_prestasi',
         'kategori_list': kategori_list,
     })
@@ -2593,7 +2593,7 @@ def permintaan_reset_list(request):
           .select_related('siswa', 'siswa__users')[:PERMINTAAN_PER_HALAMAN])
     hitung = {s: PermintaanResetPassword.objects.filter(status=s).count() for s in FILTER_STATUS}
 
-    return render(request, 'eprestasi/permintaan_reset/list.html', {
+    return render(request, 'eprestasi/admin/permintaan_reset/list.html', {
         'active_menu': 'permintaan_reset',
         'daftar': list(qs),
         'status': status,

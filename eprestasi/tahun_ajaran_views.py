@@ -96,7 +96,7 @@ def tahun_ajaran_list(request):
         'tahun_ajaran_aktif': Tahun_ajaran.objects.filter(status='aktif').first(),
         'form_tambah': TahunAjaranForm(initial={'status': 'nonaktif'}),
     }
-    return render(request, 'eprestasi/tahun_ajaran/list.html', context)
+    return render(request, 'eprestasi/admin/tahun_ajaran/list.html', context)
 
 
 @role_required('admin', 'super_admin')
