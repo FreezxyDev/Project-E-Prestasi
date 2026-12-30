@@ -279,7 +279,7 @@ class FotoField(forms.ImageField):
         self.validator_berkas = v.ValidatorBerkas(ekstensi, maks_mb)
         kwargs['validators'] = [self.validator_berkas, *kwargs.get('validators', [])]
         kwargs.setdefault('help_text', f'Format {self.validator_berkas.label_format}, maksimal {maks_mb} MB.')
-        kwargs.setdefault('widget', forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': self.validator_berkas.accept}))
+        kwargs.setdefault('widget', forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': self.validator_berkas.accept, 'data-kamera':'1',}))
         super().__init__(*args, **kwargs)
         _pesan_wajib(self, kalimat='wajib diunggah')
 
