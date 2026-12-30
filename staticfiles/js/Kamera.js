@@ -9,7 +9,8 @@ async function kompres(file, maks = 2000) {
   return new File([blob], `foto-${Date.now()}.jpg`, { type: 'image/jpeg' });
 }
 
-document.querySelectorAll('input[type=file][data-kamera]').forEach(input => {
+console.log('kamera.js aktif');
+document.querySelectorAll('input[name="file_sertifikat"], input[name="foto_dokumentasi"]').forEach(input => {
   const tombol = document.createElement('button');
   tombol.type = 'button';
   tombol.className = 'btn btn-outline-secondary mt-2';
