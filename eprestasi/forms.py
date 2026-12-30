@@ -1,7 +1,3 @@
-"""
-Semua form e-Prestasi. Aturan validasi & sanitasi ada di `validasi.py`; field siap pakai
-(NamaField, NisField, EmailBersihField, TanggalField, BerkasField, dst.) ada di `form_fields.py`.
-"""
 import re
 
 from django import forms
