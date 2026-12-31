@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "builds": [
     {
       "src": "config/wsgi.py",
@@ -6,10 +7,7 @@
     }
   ],
   "routes": [
-    {
-      "src": "eprestasi/static/(.*)",
-      "dest": "/static/$1"
-    },
+    { "handle": "filesystem" },
     {
       "src": "/(.*)",
       "dest": "config/wsgi.py"
