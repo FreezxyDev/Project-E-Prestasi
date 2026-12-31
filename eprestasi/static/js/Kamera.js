@@ -9,7 +9,7 @@ async function kompres(file, maks = 2000) {
   return new File([blob], `foto-${Date.now()}.jpg`, { type: 'image/jpeg' });
 }
 
-document.querySelectorAll('input[type=file][data-kamera]').forEach(input => {
+document.querySelectorAll('input[type=file][data-kamera="1"]').forEach(input => {
   const tombol = document.createElement('button');
   tombol.type = 'button';
   tombol.className = 'btn btn-outline-secondary mt-2';
