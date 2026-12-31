@@ -183,32 +183,3 @@ RESEND_FROM_EMAIL = os.environ.get(
 # ==== OTP ke no HP (WhatsApp via Fonnte) ====
 OTP_HP_PROVIDER = os.environ.get('OTP_HP_PROVIDER', 'console')
 FONNTE_TOKEN = os.environ.get('FONNTE_TOKEN', '')
-
-PWA_APP_NAME = 'E-Prestasi'
-PWA_APP_DESCRIPTION = "Aplikasi E-Prestasi untuk mempermudah pengelolaan prestasi siswa."
-PWA_APP_THEME_COLOR = '#0A0302'
-PWA_APP_BACKGROUND_COLOR = '#ffffff'
-PWA_APP_DISPLAY = 'standalone'  # Membuka tanpa address bar browser
-PWA_APP_SCOPE = '/'
-PWA_APP_ORIENTATION = 'any'
-PWA_APP_START_URL = '/'
-PWA_APP_STATUS_BAR_COLOR = 'default'
-
-# Konfigurasi ikon (pastikan path benar)
-PWA_APP_ICONS = [
-    {
-        'src': '/static/img/icons/icon-192x192.png',
-        'sizes': '160x160'
-    }
-]
-
-# Layar splash (opsional)
-PWA_APP_SPLASH_SCREEN = [
-    {
-        'src': '/static/img/icons/icon-512x512.png',
-        'media': '(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)'
-    }
-]
-
-PWA_APP_DIR = 'ltr'
-PWA_APP_LANG = 'id-ID'  # Sesuaikan dengan bahasa Anda
